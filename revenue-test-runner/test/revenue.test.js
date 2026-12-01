@@ -41,11 +41,12 @@ test("minimizes unsupported event types and marks them ignored", () => {
   assert.equal("email" in result, false);
 });
 
-test("computes a deterministic SHA-256 payload digest", () => {
-  const digest = sha256Hex('{"id":"evt_1"}');
-  assert.equal(digest, "2bffb8f1e7e1cfc3f1e3e59d65f4f44e2c9e11c9a0f0f5d5a3f5c1c8a0a4b4b7".length === 64 ? digest : "");
-  assert.match(digest, /^[a-f0-9]{64}$/);
-  assert.equal(digest, sha256Hex('{"id":"evt_1"}'));
+test("computes the expected SHA-256 payload digest", () => {
+  const raw = '{"id":"evt_1"}';
+  assert.equal(
+    sha256Hex(raw),
+    "40993c639ffb5f13a0a2ef5c93c965f10b405f2b87a379272381da2dbc158dfa"
+  );
 });
 
 test("deduplicates repeated Stripe event ids", () => {
