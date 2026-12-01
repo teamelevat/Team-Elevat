@@ -6,11 +6,12 @@ capabilities. Those require authenticated adapters and explicit approval gates.
 import hmac
 import os
 from fastapi import Depends, FastAPI, Header, HTTPException, status
+from execution_policy import get_execution_policy
 
 app = FastAPI(
     title="Hermes Agent Studio Control Plane",
-    version="0.1.0",
-    description="Secure bootstrap API. Agent execution is intentionally disabled.",
+    version="0.2.0",
+    description="Restricted execution policy; worker activation remains fail-closed.",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
@@ -35,6 +36,7 @@ def require_api_token(authorization: str | None = Header(default=None)) -> None:
 
 @app.get("/")
 def root():
+    policy = get_execution_policy()
     return {
         "service": "Hermes Agent Studio Control Plane",
         "status": "online",
@@ -42,7 +44,9 @@ def root():
         "health": "/healthz",
         "readiness": "/readyz",
         "status_endpoint": "/v1/status",
-        "agent_execution_enabled": False,
+        "execution_policy_endpoint": "/v1/execution-policy",
+        "agent_execution_enabled": policy["execution_enabled"],
+        "execution_mode": policy["mode"],
     }
 
 
@@ -54,20 +58,26 @@ def healthz():
 @app.get("/readyz")
 def readyz():
     configured = bool(os.getenv("STUDIO_API_TOKEN"))
+    policy = get_execution_policy()
     return {
         "status": "ready" if configured else "configuration_required",
         "api_auth_configured": configured,
-        "agent_execution_enabled": False,
+        "agent_execution_enabled": policy["execution_enabled"],
+        "execution_mode": policy["mode"],
+        "worker_connected": policy["worker_connected"],
         "model_backends_connected": False,
     }
 
 
 @app.get("/v1/status", dependencies=[Depends(require_api_token)])
 def status_summary():
+    policy = get_execution_policy()
     return {
         "service": "hermes-agent-studio-control-plane",
         "version": app.version,
-        "agent_execution_enabled": False,
+        "agent_execution_enabled": policy["execution_enabled"],
+        "execution_mode": policy["mode"],
+        "worker_connected": policy["worker_connected"],
         "model_backends": {
             "ollama": "not_connected",
             "localai": "not_connected",
@@ -75,3 +85,9 @@ def status_summary():
         },
         "approval_required_for_actions": True,
     }
+
+
+@app.get("/v1/execution-policy", dependencies=[Depends(require_api_token)])
+def execution_policy():
+    """Expose the active restrictions to authenticated operators."""
+    return get_execution_policy()
