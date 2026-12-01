@@ -52,8 +52,10 @@ class PaperBrokerTests(unittest.TestCase):
         self.assertEqual(sold["side"], "SELL")
 
     def test_no_leverage(self):
+        for i in range(20):
+            self.order(order_id=f"cash-drain-{i}", quantity=5)
         with self.assertRaisesRegex(TradingError, "Insufficient"):
-            self.order(quantity=1, price=6000)
+            self.order(order_id="no-margin", symbol="MSFT", quantity=1)
 
     def test_crypto_supported(self):
         result = self.order(symbol="BTC-USD", asset_type="CRYPTO")
