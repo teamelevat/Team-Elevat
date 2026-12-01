@@ -38,8 +38,18 @@ class PaperBrokerTests(unittest.TestCase):
             self.order(quantity=6)
 
     def test_symbol_exposure_limit(self):
+        for i in range(4):
+            self.order(order_id=f"buy-{i}", quantity=5)
         with self.assertRaisesRegex(TradingError, "per-symbol"):
-            self.order(quantity=21)
+            self.order(order_id="buy-over-cap", quantity=1)
+
+    def test_daily_loss_lockout_still_allows_risk_reducing_sell(self):
+        self.order(quantity=5)
+        with self.assertRaisesRegex(TradingError, "Daily loss limit"):
+            self.order(order_id="blocked-buy", quantity=1, price=50)
+        sold = self.order(order_id="risk-reducing-sell", side="SELL",
+                          quantity=1, price=50)
+        self.assertEqual(sold["side"], "SELL")
 
     def test_no_leverage(self):
         with self.assertRaisesRegex(TradingError, "Insufficient"):
