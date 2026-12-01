@@ -134,8 +134,8 @@ class PaperBroker:
         fee = notional * self.fee_rate
         marked_equity = self.equity({symbol: price})
         self._roll_day(marked_equity)
-        if marked_equity <= 0 or marked_equity < self.day_start_equity * (1 - self.max_daily_loss_fraction):
-            raise TradingError("Daily loss limit reached; new orders are blocked.")
+        if side == "BUY" and (marked_equity <= 0 or marked_equity < self.day_start_equity * (1 - self.max_daily_loss_fraction)):
+            raise TradingError("Daily loss limit reached; new buys are blocked. Risk-reducing sells remain allowed.")
         if notional > marked_equity * self.max_order_fraction:
             raise TradingError("Order exceeds maximum order-notional limit.")
 
