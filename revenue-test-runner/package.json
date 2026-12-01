@@ -1,0 +1,13 @@
+{
+  "name": "hermes-revenue-test-runner",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Offline contract tests for the Hermes/Supabase Stripe revenue ingestion package",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
