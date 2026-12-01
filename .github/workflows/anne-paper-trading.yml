@@ -1,0 +1,22 @@
+name: ANNE Paper Trading Tests
+on:
+  push:
+    branches: [feature/anne-paper-trading-simulator]
+    paths:
+      - "anne-paper-trading/**"
+      - ".github/workflows/anne-paper-trading.yml"
+  pull_request:
+    paths:
+      - "anne-paper-trading/**"
+      - ".github/workflows/anne-paper-trading.yml"
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run simulator safety tests
+        working-directory: anne-paper-trading
+        run: python -m unittest -v
