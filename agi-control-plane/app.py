@@ -16,6 +16,7 @@ app = FastAPI(
     openapi_url=None,
 )
 
+
 def require_api_token(authorization: str | None = Header(default=None)) -> None:
     expected = os.getenv("STUDIO_API_TOKEN", "")
     if not expected:
@@ -31,9 +32,24 @@ def require_api_token(authorization: str | None = Header(default=None)) -> None:
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+
+@app.get("/")
+def root():
+    return {
+        "service": "Hermes Agent Studio Control Plane",
+        "status": "online",
+        "version": app.version,
+        "health": "/healthz",
+        "readiness": "/readyz",
+        "status_endpoint": "/v1/status",
+        "agent_execution_enabled": False,
+    }
+
+
 @app.get("/healthz")
 def healthz():
     return {"status": "ok", "service": "hermes-agent-studio-control-plane", "version": app.version}
+
 
 @app.get("/readyz")
 def readyz():
@@ -44,6 +60,7 @@ def readyz():
         "agent_execution_enabled": False,
         "model_backends_connected": False,
     }
+
 
 @app.get("/v1/status", dependencies=[Depends(require_api_token)])
 def status_summary():
